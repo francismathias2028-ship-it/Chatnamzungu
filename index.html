@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WazunguConnect</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+        
+        :root { --primary: #FF3B5C; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(180deg, #2C0F1B 0%, #1A0A12 100%);
+            color: white;
+            line-height: 1.5;
+        }
+        
+        header {
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 100;
+            padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid rgba(255,59,92,0.2);
+        }
+        
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+        .logo-circle { width: 32px; height: 32px; background: linear-gradient(135deg, #FF3B5C, #FF8A9E); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        
+        .online-count {
+            background: rgba(0,0,0,0.6); border: 1px solid #FF3B5C; border-radius: 9999px;
+            padding: 6px 16px; font-size: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .dot { width: 8px; height: 8px; background: #22C55E; border-radius: 50%; animation: pulse 2s infinite; }
+        
+        .hero { padding: 60px 20px 40px; text-align: center; }
+        .hero h1 { font-size: 2.8rem; line-height: 1.1; margin-bottom: 24px; font-family: 'Playfair Display', serif; }
+        .hero h1 span { background: linear-gradient(90deg, #FF8A00, #FF3B5C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 50px; flex-wrap: wrap; }
+        .stat-card {
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,59,92,0.3);
+            border-radius: 16px; padding: 20px 24px; width: 160px; text-align: center;
+        }
+        .stat-number { font-size: 2.4rem; font-weight: 700; color: #FF3B5C; }
+        
+        .chat-btn {
+            background: linear-gradient(90deg, #FF3B5C, #FF8A9E); color: white; border: none;
+            padding: 16px 60px; font-size: 1.1rem; font-weight: 600; border-radius: 9999px;
+            cursor: pointer; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+        }
+        
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: #1F0F18; width: 90%; max-width: 420px; border-radius: 20px; padding: 30px;
+        }
+        input, select {
+            width: 100%; padding: 14px 16px; background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; margin-bottom: 20px;
+        }
+        .create-btn, button[onclick*="initiatePayment"] {
+            width: 100%; padding: 16px; background: linear-gradient(90deg, #FF3B5C, #FF8A9E);
+            color: white; border: none; border-radius: 9999px; font-size: 1.1rem; font-weight: 600;
+        }
+        
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <div class="logo-circle">❤️</div>
+            <span>Wazungu<span style="color:#FF3B5C;">Connect</span></span>
+        </div>
+        <button onclick="showSignup()" style="background:none; border:1px solid #FF3B5C; color:white; padding:8px 20px; border-radius:9999px; cursor:pointer;">
+            Sign in
+        </button>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="online-count" id="online-count">
+            <span class="dot"></span>
+            <span id="online-number">3,248</span> wazungu online now
+        </div>
+        
+        <h1>Chat na <span>Wazungu</span><br>kwa fun na connections</h1>
+        <p>Join the fastest growing Kenyan community to chat with foreigners, teach them Kiswahili, and build lifelong global connections.</p>
+        
+        <div class="stats">
+            <div class="stat-card"><div class="stat-label">👩 FEMALES ACTIVE</div><div class="stat-number" id="female-count">1,896</div></div>
+            <div class="stat-card"><div class="stat-label">👨 MALES ACTIVE</div><div class="stat-number" id="male-count">1,264</div></div>
+        </div>
+        
+        <button class="chat-btn" onclick="showSignup()">💬 Chat Now</button>
+        <div style="text-align:center; margin-top:30px; opacity:0.7;">✨ Free to browse • Activate to chat</div>
+    </section>
+
+    <!-- Premium Button -->
+    <div style="text-align:center; padding:40px 20px;">
+        <button onclick="showPremium()" style="background:linear-gradient(90deg,#FF3B5C,#FF8A00); color:white; border:none; padding:14px 40px; border-radius:9999px; font-size:1.1rem; font-weight:600; cursor:pointer;">
+            Activate Premium - KES 99
+        </button>
+    </div>
+
+    <!-- Signup Modal -->
+    <div class="modal" id="signup-modal">
+        <div class="modal-content">
+            <span onclick="closeModal()" style="float:right; font-size:28px; cursor:pointer;">×</span>
+            <h2>Create your account</h2>
+            <p>Free signup. Activate later to unlock chats.</p>
+            <form onsubmit="handleSignup(event)">
+                <input type="email" placeholder="you@example.com" required>
+                <input type="password" maxlength="4" placeholder="4-digit PIN" required>
+                <select required>
+                    <option value="">Select Gender</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                </select>
+                <input type="text" value="#Zeddy" placeholder="Referral Code">
+                <button type="submit" class="create-btn">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Premium Modal -->
+    <div class="modal" id="premium-modal">
+        <div class="modal-content">
+            <span onclick="closeModal()" style="float:right; font-size:28px; cursor:pointer;">×</span>
+            <div style="text-align:center;">
+                <h2>Activate Premium</h2>
+                <p>Unlock unlimited chats</p>
+                <h1 style="font-size:3rem; margin:20px 0;">KES 99</h1>
+            </div>
+            
+            <ul style="margin:20px 0; line-height:2;">
+                <li>✅ Unlimited chat</li>
+                <li>✅ Send media</li>
+                <li>✅ Premium badge</li>
+            </ul>
+            
+            <input type="tel" id="mpesa-number" value="0712345678" placeholder="0712345678">
+            <button onclick="initiatePayment()" style="margin-top:10px;">Pay KES 99 via M-Pesa</button>
+        </div>
+    </div>
+
+    <script>
+        // Live users
+        let online = 3248;
+        setInterval(() => {
+            online += Math.floor(Math.random() * 5) - 2;
+            document.getElementById('online-number').textContent = online.toLocaleString();
+        }, 5000);
+
+        function showSignup() { document.getElementById('signup-modal').style.display = 'flex'; }
+        function showPremium() { document.getElementById('premium-modal').style.display = 'flex'; }
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            alert("Account created! You can now browse.");
+            closeModal();
+        }
+
+        // ================== PAYHERO INTEGRATION ==================
+        async function initiatePayment() {
+            const phone = document.getElementById('mpesa-number').value.trim();
+            if (!phone || phone.length < 9) {
+                alert("Please enter a valid phone number");
+                return;
+            }
+
+            // === YOUR PAYHERO CREDENTIALS ===
+            const API_USERNAME = "B6Q3KQSoqt6eyC14czB6";   // ← Replace
+            const API_PASSWORD = "GeYzTa4U268L0Zy19zY06KuCCnUc1RXK YshKZ4i7";   // ← Replace
+            const ACCOUNT_ID   = "9131";     // ← Replace (Channel ID)
+
+            const auth = btoa(`\( {API_USERNAME}: \){API_PASSWORD}`);
+
+            const payload = {
+                amount: 99,
+                phone_number: phone,
+                channel_id: ACCOUNT_ID,
+                provider: "m-pesa",
+                external_reference: `Wazungu_${Date.now()}`,
+                customer_name: "Wazungu User",
+                callback_url: "https://yourdomain.com/callback.php"   // ← Change to your real domain
+            };
+
+            const btn = event.currentTarget;
+            const originalText = btn.textContent;
+            btn.textContent = "Sending STK Push...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('https://backend.payhero.co.ke/api/v2/payments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Basic ${auth}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert(`STK Push sent to ${phone}!\n\nCheck your phone to complete payment.`);
+                    closeModal();
+                } else {
+                    alert("Payment Error: " + (result.message || "Unknown error"));
+                }
+            } catch (err) {
+                alert("Connection error. Try again.");
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
